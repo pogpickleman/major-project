@@ -5,7 +5,6 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-
 // game state variables
 const MENU = "menu";
 const RUNNING = "running";
@@ -30,11 +29,12 @@ let pallete = {
 
 };
 
+let font;
 
 
 // load assets
 async function loadAssets() {
-
+  
 }
 
 
@@ -53,10 +53,13 @@ async function setup() {
       text: "PLAY",
       textColour: "black",
       sizeOfText: 100,
-      stroke: 10,
+      stroke: pallete.pastelPink,
+      strokeWeight: 10,
     },
   };
 
+  let button = new Button("playButton");
+  buttons.push(button);
 
 }
 
@@ -80,11 +83,13 @@ class Button {
   constructor(type) {
     rectMode(CENTER);
     this.button = buttonTypes[type];
-    strokeWeight(this.button.stroke);
+    strokeWeight(this.button.strokeWeight);
   }
 
   drawButton() {
+    // draw button rect
     fill(this.button.colour);
+    stroke(this.button.stroke);
 
     rect(
       this.button.x,
@@ -94,16 +99,32 @@ class Button {
       this.button.radius
     );
 
+    // draw button text
     fill(this.button.textColour);
     textSize(this.button.sizeOfText);
     textAlign(CENTER, CENTER);
 
+    noStroke();
+    fill(this.button.textColour);
     text(
       this.button.text,
       this.button.x,
       this.button.y
     );
 
+  }
+
+  detectMouse() {
+    // return t/f if mouse is on the button
+    if (
+      mouseX > this.button.x - this.button.width / 2 &&
+      mouseX < this.button.x + this.button.width / 2 &&
+      mouseY > this.button.y - this.button.height / 2 &&
+      mouseY < this.button.y + this.button.height / 2
+    ) {
+      return true;
+    }
+    return false;
   }
 }
 
@@ -120,10 +141,8 @@ function draw() {
   }
 }
 
-// main menu func
+// main menu function
 function mainMenu() {
-  let button = new Button("playButton");
-  buttons.push(button);
 
 }
 
@@ -131,6 +150,7 @@ function mainMenu() {
 function updateObjects() {
   for (let button of buttons) {
     button.drawButton();
+    button.detectMouse();
   }
 }
 
