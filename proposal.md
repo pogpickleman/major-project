@@ -6,13 +6,15 @@ uses vocab from the kaishi 1.5k deck
 acquire words in context through dialogue, quests, exploration, combat
 
 ## Needs to have list
-- all 1.5k japanese vocab used
+- 50% of the 1.5k japanese vocab used
 - save player progress and progress tracking for the japanese (pokedex as a jp dictionary?) / built in dictionary
 - playable open world (interactive), exploration
-- quests/objectives/story/minigame/combat for the player
+- story for the player to follow
 - npc interactions w/ dialogue
 
 ## Nice to have list
+- other 50% of the 1.5k japanese vocab also used
+- quests/objectives/minigames/combat for the player to interact with
 - interactable text (for copying, scanning)
 - furigana toggle
 - japanese audio

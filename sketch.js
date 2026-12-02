@@ -17,7 +17,7 @@ let canvasHeight = 0;
 
 // button containers
 let buttonTypes = {};
-let buttons = [];
+let buttons = {};
 
 // pallete colour object
 let pallete = {
@@ -26,17 +26,20 @@ let pallete = {
   iceBlue: "#e7f1f6",
   lavenderBlush: "#f9e7f7",
   pastelPink: "#ffdbed",
-
 };
 
 let font;
+let playButtonImg = {};
 
 
 // load assets
 async function loadAssets() {
+  let playButtonSheet = await loadImage("assets/imgs/spritesheets/UI Big Play Button.png");
+  playButtonImg.resting = playButtonSheet.get(0, 32, 96, 32);
+  playButtonImg.active = playButtonSheet.get(96, 32, 96, 32);
+
   
 }
-
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -46,21 +49,13 @@ async function setup() {
     playButton: {
       x: width/2,
       y: height/2,
-      width: 500,
-      height: 250,
-      radius: 20,
-      colour: pallete.babyBlue,
-      text: "PLAY",
-      textColour: "black",
-      sizeOfText: 100,
-      stroke: pallete.pastelPink,
-      strokeWeight: 10,
+      width: 96 * 2,
+      height: 32 * 2,
+      imgs: playButtonImg,
     },
   };
 
-  let button = new Button("playButton");
-  buttons.push(button);
-
+  buttons.play = new Button("playButton");
 }
 
 // player class
@@ -81,35 +76,25 @@ class Player {
 // button class
 class Button {
   constructor(type) {
-    rectMode(CENTER);
     this.button = buttonTypes[type];
-    strokeWeight(this.button.strokeWeight);
   }
 
   drawButton() {
-    // draw button rect
-    fill(this.button.colour);
-    stroke(this.button.stroke);
+    imageMode(CENTER);
+    let currentImg = this.button.imgs.resting;
 
-    rect(
+    // switch img if clicked
+    if (this.detectMouse() && mouseIsPressed) {
+      currentImg = this.button.imgs.active;
+    }
+
+    // draw button img
+    image(
+      currentImg,
       this.button.x,
       this.button.y,
       this.button.width,
-      this.button.height,
-      this.button.radius
-    );
-
-    // draw button text
-    fill(this.button.textColour);
-    textSize(this.button.sizeOfText);
-    textAlign(CENTER, CENTER);
-
-    noStroke();
-    fill(this.button.textColour);
-    text(
-      this.button.text,
-      this.button.x,
-      this.button.y
+      this.button.height
     );
 
   }
@@ -144,13 +129,19 @@ function draw() {
 // main menu function
 function mainMenu() {
 
+  buttons.play.drawButton();
+
 }
+
+//
+function mousePressed() {
+  if (buttons.play.detectMouse()) {
+  }
+}
+
 
 // update classes
 function updateObjects() {
-  for (let button of buttons) {
-    button.drawButton();
-    button.detectMouse();
-  }
+
 }
 
