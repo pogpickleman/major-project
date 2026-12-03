@@ -9,6 +9,11 @@
 const MENU = "menu";
 const RUNNING = "running";
 
+const SPRITES = {
+  playButtonRestingImg: [0, 32, 96, 32], 
+  playButtonActiveImg: [96, 32, 96, 32],
+};
+
 let gameState = MENU;
 
 // placeholder for width/height
@@ -16,7 +21,7 @@ let canvasWidth = 0;
 let canvasHeight = 0;
 
 // button containers
-let buttonTypes = {};
+let buttonConfigs = {};
 let buttons = {};
 
 // pallete colour object
@@ -35,27 +40,40 @@ let playButtonImg = {};
 // load assets
 async function loadAssets() {
   let playButtonSheet = await loadImage("assets/imgs/spritesheets/UI Big Play Button.png");
-  playButtonImg.resting = playButtonSheet.get(0, 32, 96, 32);
-  playButtonImg.active = playButtonSheet.get(96, 32, 96, 32);
 
-  
+  buttonConfigs = {
+    // different button configs
+    play: {
+      x: width / 2,
+      y: height / 2,
+      w: SPRITES.playButtonRestingImg[2] * 2,
+      h: SPRITES.playButtonActiveImg[3] * 2,
+      imgs: {
+        resting: playButtonSheet.get(...SPRITES.playButtonRestingImg),
+        active: playButtonSheet.get(...SPRITES.playButtonActiveImg),
+      },
+      onClick: () => {
+
+      }
+    }
+
+
+
+  };
+
+
 }
+
+
+
+
+
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   await loadAssets();
 
-  buttonTypes = {
-    playButton: {
-      x: width/2,
-      y: height/2,
-      width: 96 * 2,
-      height: 32 * 2,
-      imgs: playButtonImg,
-    },
-  };
-
-  buttons.play = new Button("playButton");
+  buttons.play = new Button("play");
 }
 
 // player class
@@ -76,7 +94,7 @@ class Player {
 // button class
 class Button {
   constructor(type) {
-    this.button = buttonTypes[type];
+    this.button = buttonConfigs[type];
   }
 
   drawButton() {
@@ -93,8 +111,8 @@ class Button {
       currentImg,
       this.button.x,
       this.button.y,
-      this.button.width,
-      this.button.height
+      this.button.w,
+      this.button.h
     );
 
   }
@@ -102,10 +120,10 @@ class Button {
   detectMouse() {
     // return t/f if mouse is on the button
     if (
-      mouseX > this.button.x - this.button.width / 2 &&
-      mouseX < this.button.x + this.button.width / 2 &&
-      mouseY > this.button.y - this.button.height / 2 &&
-      mouseY < this.button.y + this.button.height / 2
+      mouseX > this.button.x - this.button.w / 2 &&
+      mouseX < this.button.x + this.button.w / 2 &&
+      mouseY > this.button.y - this.button.h / 2 &&
+      mouseY < this.button.y + this.button.h / 2
     ) {
       return true;
     }
@@ -136,6 +154,8 @@ function mainMenu() {
 //
 function mousePressed() {
   if (buttons.play.detectMouse()) {
+    buttons.play.button.onClick();
+
   }
 }
 
