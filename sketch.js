@@ -9,9 +9,14 @@
 const MENU = "menu";
 const RUNNING = "running";
 
+const TILE_SIZE = 40;
+
 const SPRITES = {
-  playButtonRestingImg: [0, 32, 96, 32], 
-  playButtonActiveImg: [96, 32, 96, 32],
+  playButtonResting: [0, 32, 96, 32], 
+  playButtonActive: [96, 32, 96, 32],
+
+  squareButtonOneResting: [0, 0, 48, 32], 
+  squareButtonOneActive: [48, 0, 48, 32],
 };
 
 let gameState = MENU;
@@ -22,7 +27,11 @@ let canvasHeight = 0;
 
 // button containers
 let buttonConfigs = {};
-let buttons = {};
+let buttons = {
+  [MENU]: [],
+  [RUNNING]: [],
+
+};
 
 // pallete colour object
 let pallete = {
@@ -36,44 +45,49 @@ let pallete = {
 let font;
 let playButtonImg = {};
 
-
 // load assets
 async function loadAssets() {
+  
   let playButtonSheet = await loadImage("assets/imgs/spritesheets/UI Big Play Button.png");
+  let squareButtonSheet = await loadImage("assets/imgs/spritesheets/Square Buttons 26x19.png");
 
   buttonConfigs = {
     // different button configs
     play: {
       x: width / 2,
       y: height / 2,
-      w: SPRITES.playButtonRestingImg[2] * 2,
-      h: SPRITES.playButtonActiveImg[3] * 2,
+      w: SPRITES.playButtonResting[2] * 2,
+      h: SPRITES.playButtonActive[3] * 2,
       imgs: {
-        resting: playButtonSheet.get(...SPRITES.playButtonRestingImg),
-        active: playButtonSheet.get(...SPRITES.playButtonActiveImg),
+        resting: playButtonSheet.get(...SPRITES.playButtonResting),
+        active: playButtonSheet.get(...SPRITES.playButtonActive),
       },
       onClick: () => {
-
+        gameState = RUNNING;
       }
-    }
+    },
 
-
+    squareOne: {
+      x: width / 2,
+      y: height / 2,
+      w: SPRITES.squareButtonOneResting[2] * 2,
+      h: SPRITES.squareButtonOneActive[3] * 2,
+      imgs: {
+        resting: squareButtonSheet.get(...SPRITES.squareButtonOneResting),
+        active: squareButtonSheet.get(...SPRITES.squareButtonOneActive),
+      },
+      onClick: () => {
+        gameState = RUNNING;
+      }
+    },
 
   };
-
-
+  buttons[MENU].push(new Button ("play"));
 }
-
-
-
-
-
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   await loadAssets();
-
-  buttons.play = new Button("play");
 }
 
 // player class
@@ -97,14 +111,13 @@ class Button {
     this.button = buttonConfigs[type];
   }
 
-  drawButton() {
+  draw() {
     imageMode(CENTER);
-    let currentImg = this.button.imgs.resting;
 
-    // switch img if clicked
-    if (this.detectMouse() && mouseIsPressed) {
-      currentImg = this.button.imgs.active;
-    }
+    // change img depending on mouse
+    let currentImg = this.isHovered() && mouseIsPressed
+      ? this.button.imgs.active 
+      : this.button.imgs.resting;
 
     // draw button img
     image(
@@ -117,17 +130,29 @@ class Button {
 
   }
 
-  detectMouse() {
+  isHovered() {
     // return t/f if mouse is on the button
-    if (
+    return (
       mouseX > this.button.x - this.button.w / 2 &&
       mouseX < this.button.x + this.button.w / 2 &&
       mouseY > this.button.y - this.button.h / 2 &&
       mouseY < this.button.y + this.button.h / 2
-    ) {
-      return true;
+    );
+  }
+
+  // check for a click
+  checkClick() {
+    if (this.isHovered() && this.button.onClick) {
+      this.button.onClick();
     }
-    return false;
+  }
+
+}
+
+class Tile {
+  constructor(row, col, type) {
+    this.row = row;
+    this.col = col;
   }
 }
 
@@ -144,24 +169,21 @@ function draw() {
   }
 }
 
-// main menu function
-function mainMenu() {
-
-  buttons.play.drawButton();
-
-}
-
-//
-function mousePressed() {
-  if (buttons.play.detectMouse()) {
-    buttons.play.button.onClick();
-
+// execute a button's click function on click
+function mouseReleased() {
+  for (let button of buttons[gameState]) {
+    button.checkClick();
   }
 }
 
+// main menu function
+function mainMenu() {
+  for (let button of buttons[gameState]) {
+    button.draw();
+  }
+}
 
 // update classes
 function updateObjects() {
-
 }
 

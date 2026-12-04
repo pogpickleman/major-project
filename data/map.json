@@ -1,0 +1,11 @@
+{
+  "world": [1, 0, 1],
+  "worldDetails": {
+    "1": {
+      "type": "grass"
+    },
+    "0": {
+      "type": "water"
+    }
+  }
+}
