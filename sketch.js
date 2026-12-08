@@ -88,6 +88,27 @@ async function loadAssets() {
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   await loadAssets();
+
+
+  worldMap = new Group();
+  worldMap.tile = 'g';
+
+  tilesGroup = new Tiles(
+    [
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg',
+      'gggggg'
+    ],
+    0, 0,
+    TILE_SIZE, TILE_SIZE
+  );
 }
 
 // player class
