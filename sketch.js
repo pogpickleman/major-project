@@ -90,25 +90,25 @@ async function setup() {
   await loadAssets();
 
 
-  worldMap = new Group();
-  worldMap.tile = 'g';
+  // worldMap = new Group();
+  // worldMap.tile = 'g';
 
-  tilesGroup = new Tiles(
-    [
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg',
-      'gggggg'
-    ],
-    0, 0,
-    TILE_SIZE, TILE_SIZE
-  );
+  // tilesGroup = new Tiles(
+  //   [
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg',
+  //     'gggggg'
+  //   ],
+  //   0, 0,
+  //   TILE_SIZE, TILE_SIZE
+  // );
 }
 
 // player class
@@ -130,41 +130,25 @@ class Player {
 class Button {
   constructor(type) {
     this.button = buttonConfigs[type];
+
+    this.sprite = new Sprite(
+      this.button.x, this.button.y, this.button.w, this.button.h, 'static'
+    );
   }
 
   draw() {
     imageMode(CENTER);
-
-    // change img depending on mouse
-    let currentImg = this.isHovered() && mouseIsPressed
+    let currentImg = this.sprite.mouse.hovering() && mouseIsPressed
       ? this.button.imgs.active 
       : this.button.imgs.resting;
-
-    // draw button img
-    image(
-      currentImg,
-      this.button.x,
-      this.button.y,
-      this.button.w,
-      this.button.h
-    );
-
-  }
-
-  isHovered() {
-    // return t/f if mouse is on the button
-    return (
-      mouseX > this.button.x - this.button.w / 2 &&
-      mouseX < this.button.x + this.button.w / 2 &&
-      mouseY > this.button.y - this.button.h / 2 &&
-      mouseY < this.button.y + this.button.h / 2
-    );
+    this.sprite.image = currentImg;
   }
 
   // check for a click
   checkClick() {
-    if (this.isHovered() && this.button.onClick) {
-      this.button.onClick();
+    if (this.sprite.mouse.presses()) {
+      console.log("a");
+      gameState = RUNNING;
     }
   }
 
@@ -190,17 +174,13 @@ function draw() {
   }
 }
 
-// execute a button's click function on click
-function mouseReleased() {
-  for (let button of buttons[gameState]) {
-    button.checkClick();
-  }
-}
+
 
 // main menu function
 function mainMenu() {
   for (let button of buttons[gameState]) {
     button.draw();
+    button.checkClick();
   }
 }
 
