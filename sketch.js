@@ -4,6 +4,9 @@ const RUNNING = "running";
 
 const TILE_SIZE = 40;
 
+// map data
+let mapData;
+
 const SPRITES = {
   buttons: {
     play: {
@@ -43,6 +46,9 @@ let playButtonImg = {};
 
 // load assets
 async function loadAssets() {
+
+  mapData = await loadJSON("data/map.json");
+
   let playButtonSheet = await loadImage(
     "assets/imgs/spritesheets/UI Big Play Button.png"
   );
@@ -204,6 +210,46 @@ class Button {
   }
 }
 
+// draw map
+function drawMap() {
+  // loop through rows
+  for (let row = 0; row < mapData.tiles.length; row++) {
+
+    // loop through cols
+    for (let col = 0; col < mapData.tiles[row].length; col++) {
+
+      // retrieve tile ID from JSON
+      let tile = mapData.tiles[row][col];
+
+      // choose tile colour
+      if (tile === 0) fill("green");
+      else if (tile === 1) fill("saddlebrown");
+      else if (tile === 2) fill("blue");
+
+      // calc tile position and draw
+      rect(
+        col * mapData.tileSize,
+        row * mapData.tileSize,
+        mapData.tileSize,
+        mapData.tileSize
+      );
+
+      // draw grid outline
+      noFill();
+      stroke(0);
+      rect(
+        col * mapData.tileSize,
+        row * mapData.tileSize,
+        mapData.tileSize,
+        mapData.tileSize
+      );
+
+      noStroke();
+    }
+  }
+}
+
+
 // tile class
 class Tile {
   constructor(row, col, type) {
@@ -222,8 +268,10 @@ function draw() {
   if (gameState === MENU) {
     mainMenu();
   }
+  else if (gameState === RUNNING) {
+    drawMap();
+  }
 }
-
 // main menu function
 function mainMenu() {
   for (let button of buttons[MENU]) {
