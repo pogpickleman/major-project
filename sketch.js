@@ -6,6 +6,17 @@ const TILE_SIZE = 40;
 
 // map data
 let mapData;
+let worldMap;
+
+
+const idToTileType = {
+  0: 'g',
+  1: 'p',
+  2: 'w',
+
+};
+
+
 
 const SPRITES = {
   buttons: {
@@ -127,6 +138,15 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
 
   await loadAssets();
+
+  worldMap = new Group();
+
+  worldMap.w = TILE_SIZE;
+  worldMap.h = TILE_SIZE;
+
+  mapGroup = new Tiles([
+
+  ]);
 }
 
 // player class
@@ -165,8 +185,9 @@ class Button {
   }
 
   draw() {
-    if (!this.button.enabled) return;
-
+    if (!this.button.enabled) {
+      return;
+    }
     let hitbox = this.button.hitbox;
     let w = hitbox.width * this.sprite.scale;
     let h = hitbox.height * this.sprite.scale;
@@ -214,17 +235,23 @@ class Button {
 function drawMap() {
   // loop through rows
   for (let row = 0; row < mapData.tiles.length; row++) {
-
     // loop through cols
     for (let col = 0; col < mapData.tiles[row].length; col++) {
+
 
       // retrieve tile ID from JSON
       let tile = mapData.tiles[row][col];
 
       // choose tile colour
-      if (tile === 0) fill("green");
-      else if (tile === 1) fill("saddlebrown");
-      else if (tile === 2) fill("blue");
+      if (tile === 0) {
+        fill("green");
+      }
+      else if (tile === 1) {
+        fill("saddlebrown");
+      }
+      else if (tile === 2) {
+        fill("blue");
+      }
 
       // calc tile position and draw
       rect(
