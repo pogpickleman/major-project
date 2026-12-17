@@ -2,24 +2,17 @@
 const MENU = "menu";
 const RUNNING = "running";
 
-const TILE_SIZE = 40;
+let TILE_SIZE;
 
 // map data
 let mapData;
 
-
-const idToTileType = {
-  0: 'g',
-  1: 'p',
-  2: 'w',
-
-};
+let grassSheet;
 
 let grassTiles;
 let pathTiles;
 let waterTiles;
 let mapGroup;
-
 
 const SPRITES = {
   buttons: {
@@ -58,18 +51,23 @@ let palette = {
 let font;
 let playButtonImg = {};
 
+// setup
+async function setup() {
+  createCanvas(windowWidth, windowHeight);
+
+  noSmooth();
+  TILE_SIZE = Math.floor(windowWidth / 20);
+
+  await loadAssets();
+  await loadMap();
+}
+
 // load assets
 async function loadAssets() {
 
-  mapData = await loadJSON("data/map.json");
-
-  let playButtonSheet = await loadImage(
-    "assets/imgs/spritesheets/UI Big Play Button.png"
-  );
-
-  let squareButtonSheet = await loadImage(
-    "assets/imgs/spritesheets/Square Buttons 26x19.png"
-  );
+  let playButtonSheet = await loadImage("assets/imgs/spritesheets/UI Big Play Button.png" );
+  let squareButtonSheet = await loadImage("assets/imgs/spritesheets/Square Buttons 26x19.png");
+  grassSheet = await loadImage("assets/imgs/spritesheets/Grass.png");
 
   buttonConfigs = {
     play: {
@@ -131,48 +129,13 @@ async function loadAssets() {
   buttons[MENU].push(new Button("play"));
 }
 
-// extract sprite from sheet
-function getSprite(sheet, spriteData) {
-  return sheet.get(...spriteData);
-}
-
-// setup
-async function setup() {
-  createCanvas(windowWidth, windowHeight);
-
-  await loadAssets();
+async function loadMap() {
+  mapData = await loadJSON("data/map.json");
 
   // tile groups
-  grassTiles = new Group();
-  pathTiles = new Group();
-  waterTiles = new Group();
-
-  // map identifiers
-  grassTiles.tile = "g";
-  pathTiles.tile = "p";
-  waterTiles.tile = "w";
-
-  // tile sizes
-  grassTiles.w = TILE_SIZE;
-  grassTiles.h = TILE_SIZE;
-
-  pathTiles.w = TILE_SIZE;
-  pathTiles.h = TILE_SIZE;
-
-  waterTiles.w = TILE_SIZE;
-  waterTiles.h = TILE_SIZE;
-
-  // tile appearance
-  grassTiles.color = "green";
-  pathTiles.color = "saddlebrown";
-  waterTiles.color = "blue";
-
-  // make tiles static
-  grassTiles.collider = "static";
-  pathTiles.collider = "static";
-  waterTiles.collider = "static";
-
-  let tileRows = mapData.tiles.map(row =>row.map(tile => idToTileType[tile]).join(""));
+  tiles = new Group();
+  grassCenter = createTileGroup('g', grassSheet, 1, 1);
+  let tileRows = mapData.tiles.map(row => row.join(""));
 
   // make map 
   mapGroup = new Tiles(
@@ -182,8 +145,18 @@ async function setup() {
     TILE_SIZE,
     TILE_SIZE
   );
+}
 
-  
+// create a group for each tile type
+function createTileGroup(tileIndex, sheet, r, c) {
+  let group = new tiles.Group();
+  group.tile = tileIndex;
+  group.spriteSheet = sheet;
+  group.addAni({ w: 64, h: 64, row: r, col: c});
+  group.anis.cutFrames = true;
+  group.scale = TILE_SIZE / 16;
+  group.collider = "static";
+  return group;
 }
 
 // player class
@@ -268,8 +241,6 @@ class Button {
   }
 }
 
-
-
 // tile class
 class Tile {
   constructor(row, col, type) {
@@ -298,6 +269,11 @@ function mainMenu() {
   }
 }
 
+// extract sprite from sheet
+function getSprite(sheet, spriteData) {
+  return sheet.get(...spriteData);
+}
+
 // update classes
 function updateObjects() {
   for (let state in buttons) {
@@ -305,17 +281,11 @@ function updateObjects() {
       button.sprite.visible = state === gameState;
     }
   }
-  for (let tile of grassTiles) {
-    tile.visible = gameState === RUNNING;
+
+  if (tiles) {
+    tiles.visible = gameState === RUNNING;
   }
 
-  for (let tile of pathTiles) {
-    tile.visible = gameState === RUNNING;
-  }
-
-  for (let tile of waterTiles) {
-    tile.visible = gameState === RUNNING;
-  }
 }
 
 // resize canvas
