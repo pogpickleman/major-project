@@ -6,7 +6,6 @@ const TILE_SIZE = 40;
 
 // map data
 let mapData;
-let worldMap;
 
 
 const idToTileType = {
@@ -16,6 +15,10 @@ const idToTileType = {
 
 };
 
+let grassTiles;
+let pathTiles;
+let waterTiles;
+let mapGroup;
 
 
 const SPRITES = {
@@ -139,14 +142,48 @@ async function setup() {
 
   await loadAssets();
 
-  worldMap = new Group();
+  // tile groups
+  grassTiles = new Group();
+  pathTiles = new Group();
+  waterTiles = new Group();
 
-  worldMap.w = TILE_SIZE;
-  worldMap.h = TILE_SIZE;
+  // map identifiers
+  grassTiles.tile = "g";
+  pathTiles.tile = "p";
+  waterTiles.tile = "w";
 
-  mapGroup = new Tiles([
+  // tile sizes
+  grassTiles.w = TILE_SIZE;
+  grassTiles.h = TILE_SIZE;
 
-  ]);
+  pathTiles.w = TILE_SIZE;
+  pathTiles.h = TILE_SIZE;
+
+  waterTiles.w = TILE_SIZE;
+  waterTiles.h = TILE_SIZE;
+
+  // tile appearance
+  grassTiles.color = "green";
+  pathTiles.color = "saddlebrown";
+  waterTiles.color = "blue";
+
+  // make tiles static
+  grassTiles.collider = "static";
+  pathTiles.collider = "static";
+  waterTiles.collider = "static";
+
+  let tileRows = mapData.tiles.map(row =>row.map(tile => idToTileType[tile]).join(""));
+
+  // make map 
+  mapGroup = new Tiles(
+    tileRows,
+    TILE_SIZE / 2,
+    TILE_SIZE / 2,
+    TILE_SIZE,
+    TILE_SIZE
+  );
+
+  
 }
 
 // player class
@@ -231,50 +268,6 @@ class Button {
   }
 }
 
-// draw map
-function drawMap() {
-  // loop through rows
-  for (let row = 0; row < mapData.tiles.length; row++) {
-    // loop through cols
-    for (let col = 0; col < mapData.tiles[row].length; col++) {
-
-
-      // retrieve tile ID from JSON
-      let tile = mapData.tiles[row][col];
-
-      // choose tile colour
-      if (tile === 0) {
-        fill("green");
-      }
-      else if (tile === 1) {
-        fill("saddlebrown");
-      }
-      else if (tile === 2) {
-        fill("blue");
-      }
-
-      // calc tile position and draw
-      rect(
-        col * mapData.tileSize,
-        row * mapData.tileSize,
-        mapData.tileSize,
-        mapData.tileSize
-      );
-
-      // draw grid outline
-      noFill();
-      stroke(0);
-      rect(
-        col * mapData.tileSize,
-        row * mapData.tileSize,
-        mapData.tileSize,
-        mapData.tileSize
-      );
-
-      noStroke();
-    }
-  }
-}
 
 
 // tile class
@@ -296,7 +289,6 @@ function draw() {
     mainMenu();
   }
   else if (gameState === RUNNING) {
-    drawMap();
   }
 }
 // main menu function
@@ -312,6 +304,17 @@ function updateObjects() {
     for (let button of buttons[state]) {
       button.sprite.visible = state === gameState;
     }
+  }
+  for (let tile of grassTiles) {
+    tile.visible = gameState === RUNNING;
+  }
+
+  for (let tile of pathTiles) {
+    tile.visible = gameState === RUNNING;
+  }
+
+  for (let tile of waterTiles) {
+    tile.visible = gameState === RUNNING;
   }
 }
 
